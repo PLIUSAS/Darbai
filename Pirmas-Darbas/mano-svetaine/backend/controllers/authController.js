@@ -74,7 +74,7 @@ const loginUser = async (req, res) => {
     }
     const user = await User.findOne({
       email: email.trim().toLowerCase(),
-    });
+    }).select("+password");
     if (!user) {
       return res.status(401).json({
         message: "Neteisingas el.paštas ar slaptažodis.",
@@ -94,6 +94,9 @@ const loginUser = async (req, res) => {
       process.env.JWT_SECRET,
       {
         expiresIn: "1d",
+        algorithm: "HS256",
+        issuer: "luxe-api",
+        audience: "luxe-client",
       },
     );
     res.status(200).json({

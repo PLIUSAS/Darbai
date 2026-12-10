@@ -17,7 +17,11 @@ const protect = async (req, res, next) => {
     let decoded;
 
     try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET);
+      decoded = jwt.verify(token, process.env.JWT_SECRET, {
+        algorithms: ["HS256"],
+        issuer: "luxe-api",
+        audience: "luxe-client",
+      });
     } catch (error) {
       return res.status(401).json({
         message: "Tokenas negaliojantis arba pasibaigęs.",

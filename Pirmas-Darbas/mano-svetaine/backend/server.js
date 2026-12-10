@@ -31,11 +31,21 @@ const authLimiter = rateLimit({
     message: "Per daug prisijungimo bandymų. Bandykite vėliau.",
   },
 });
+const allowedOrigins = ["http://localhost:5173"];
 
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("CORS: šis adresas neleidžiamas."));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 app.use(express.json({ limit: "10kb" }));
-// MongoDB prijungimas
-connectDB();
 
 app.get("/", (req, res) => {
   res.send("Mano e-parduotuvės backend veikia!");
@@ -48,6 +58,19 @@ app.use("/api/auth", authLimiter, authRouter);
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`Serveris paleistas: http://localhost:${PORT}`);
-});
+const startServer = async () => {
+  try {
+    // Pirmiausia prisijungiame prie MongoDB
+    await connectDB();
+
+    // Tik tada paleidžiame serverį
+    app.listen(PORT, () => {
+      console.log(`Serveris paleistas: http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Serverio paleidimo klaida:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
